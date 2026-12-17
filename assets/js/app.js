@@ -159,6 +159,77 @@ function saveConfig() {
     }
 }
 
+
+function parseImportConfig(raw) {
+    try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.companies)) {
+            parsed.companies = parsed.companies.map((c) => ({
+                tertiaryColor: '#334155',
+                backgroundColor: '#ffffff',
+                backgroundMode: c.backgroundMode || 'color',
+                backgroundImage: c.backgroundImage || '',
+                vLineEnabled: c.vLineEnabled !== undefined ? c.vLineEnabled : true,
+                vLineColor1: c.vLineColor1 || c.secondaryColor || '#1f2644',
+                vLineColor2: c.vLineColor2 || c.primaryColor || '#a32b2f',
+                hLineEnabled: c.hLineEnabled !== undefined ? c.hLineEnabled : true,
+                hLineColor1: c.hLineColor1 || c.secondaryColor || '#1f2644',
+                hLineColor2: c.hLineColor2 || c.primaryColor || '#a32b2f',
+                fields: Array.isArray(c.fields) ? c.fields : [],
+                ...c
+            }));
+        }
+        return parsed;
+    } catch (_) {
+        return null;
+    }
+}
+
+function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function exportConfig() {
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, 'assinatura-config.json');
+}
+
+function setupConfigImportExport() {
+    document.getElementById('exportConfigBtn').onclick = exportConfig;
+    document.getElementById('importConfigBtn').onclick = () => document.getElementById('configImportFile').click();
+    document.getElementById('importConfigTxtBtn').onclick = () => {
+        const file = document.getElementById('configImportFile').files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const raw = e.target.result;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.companies) {
+                if (confirm('Importar essas configurações? Substituirão as atuais.')) {
+                    config.companies = parsed.companies;
+                    config.fields = parsed.fields;
+                    selectedCompanyId = config.companies[0]?.id || null;
+                    adminEditingCompanyId = selectedCompanyId;
+                    renderAdminCompanies();
+                    renderAdminFields();
+                    drawSignature();
+                    saveConfig();
+                    showToast('Configurações importadas com sucesso!');
+                }
+            } else {
+                showToast('Erro: formato JSON inválido');
+            }
+        };
+        reader.readAsText(file);
+    };
+}
+
+setupConfigImportExport();
 function showToast(msg) {
     const toast = document.getElementById('toast');
     toast.textContent = msg;

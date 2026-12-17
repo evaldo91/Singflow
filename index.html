@@ -152,6 +152,15 @@
                         <div class="actions-bar" style="justify-content: flex-start;">
                             <button type="button" id="resetDefaultsBtn" class="btn btn-danger">Restaurar Padrões e Limpar Storage</button>
                         </div>
+                        <p class="muted" style="margin-top: 14px;">
+                            Importar configurações de outro arquivo (JSON) ou exportar o estado atual para arquivo.
+                        </p>
+                        <div class="actions-bar" style="justify-content: flex-start;">
+                            <button type="button" id="importConfigBtn" class="btn btn-primary">Importar Config (.json)</button>
+                            <button type="button" id="exportConfigBtn" class="btn btn-secondary">Exportar Config (.json / .txt)</button>
+                            <button type="button" id="importConfigTxtBtn" class="btn btn-secondary">Importar Config (.txt)</button>
+                        </div>
+                        <input type="file" id="configImportFile" accept=".json,.txt" hidden />
                     </div>
 
                     <div class="card">
