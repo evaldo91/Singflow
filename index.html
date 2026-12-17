@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gerador de assinaturas de e-mail corporativas com processamento 100% local (LGPD).">
+    <title>Gerador de Assinaturas — Grupo Batista</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <!-- Cabeçalho e Navegação -->
+        <header class="app-header">
+            <div class="brand">
+                <img src="assets/img/logo-batista.png" alt="Grupo Batista" id="headerLogo" class="header-logo">
+                <div>
+                    <h1>Gerador de Assinaturas</h1>
+                    <p>Processamento 100% local — nenhum dado sai do seu navegador.</p>
+                </div>
+            </div>
+
+            <nav class="tabs" aria-label="Navegação principal">
+                <button type="button" class="tab-btn active" data-tab="generator">Gerador</button>
+                <button type="button" class="tab-btn" data-tab="admin">Painel de Controle</button>
+            </nav>
+        </header>
+
+        <main>
+            <!-- ABA 1: GERADOR -->
+            <section id="tab-generator" class="tab-panel active">
+                <div class="card preview-card">
+                    <div class="preview-header">
+                        <span class="badge">Pré-visualização em tempo real</span>
+                        <span class="lgpd-pill">🔒 LGPD: Dados locais</span>
+                    </div>
+                    <div class="canvas-container">
+                        <p id="placeholderText" class="placeholder">
+                            Selecione uma empresa abaixo para gerar sua assinatura.
+                        </p>
+                        <canvas id="signatureCanvas" width="1000" height="220"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">1. Selecione a Empresa</h2>
+                    <div id="companySelector" class="company-grid"></div>
+
+                    <h2 class="section-title" style="margin-top: 24px;">2. Preencha seus Dados</h2>
+                    <div id="dynamicFields" class="form-grid"></div>
+
+                    <!-- Aviso LGPD -->
+                    <div class="lgpd-notice">
+                        <strong>Privacidade (LGPD):</strong> Os dados digitados (nome, função, setor, telefone, WhatsApp, Telegram, e-mail, etc.) são usados exclusivamente para renderizar a imagem da assinatura no seu dispositivo. Nenhuma informação é enviada a servidores externos ou salva permanentemente sem sua ação.
+                    </div>
+
+                    <div class="actions-bar">
+                        <button type="button" id="downloadBtn" class="btn btn-primary" disabled>Baixar PNG</button>
+                        <button type="button" id="copyBtn" class="btn btn-success" disabled>Copiar Imagem</button>
+                        <button type="button" id="clearBtn" class="btn btn-secondary">Limpar Campos</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 2: PAINEL DE CONTROLE -->
+            <section id="tab-admin" class="tab-panel">
+                <!-- Tela de Bloqueio do Painel -->
+                <div id="adminLockScreen" class="card lock-screen">
+                    <div class="lock-icon" aria-hidden="true">🔒</div>
+                    <h2 class="section-title" style="margin-bottom: 6px;">Painel de Controle Bloqueado</h2>
+                    <p class="muted" style="max-width: 420px; margin-bottom: 18px;">
+                        Digite a senha de gerenciamento para acessar os temas, empresas, logos e campos da assinatura.
+                    </p>
+                    <form id="adminUnlockForm" class="lock-form">
+                        <input type="password" id="adminPasswordInput" class="form-control" placeholder="Digite a senha (padrão: admin)" autocomplete="current-password" required>
+                        <button type="submit" class="btn btn-primary">Desbloquear Painel</button>
+                    </form>
+                    <p id="adminLockError" class="lock-error" hidden>Senha incorreta. Tente novamente.</p>
+                </div>
+
+                <!-- Conteúdo Protegido do Painel -->
+                <div id="adminContent" class="admin-content-wrap" hidden>
+                    <div class="card admin-toolbar-card">
+                        <div class="admin-toolbar-row">
+                            <span class="badge">🔓 Painel desbloqueado</span>
+                            <button type="button" id="lockAdminBtn" class="btn btn-secondary btn-sm">Bloquear Painel</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="admin-header">
+                            <div>
+                                <h2 class="section-title">Tema e Esquema de Cores</h2>
+                                <p class="muted">Escolha o tema visual da interface e, se desejar, aplique o esquema de cores dele diretamente na assinatura.</p>
+                            </div>
+                        </div>
+                        <div class="theme-panel-row">
+                            <div class="form-group" style="flex: 1; min-width: 220px;">
+                                <label for="themeSelector">Tema do Painel / Esquema de Cores</label>
+                                <select id="themeSelector" class="form-control" aria-label="Selecionar tema de cores">
+                                    <option value="catppuccin-mocha">Catppuccin Mocha</option>
+                                    <option value="catppuccin-latte">Catppuccin Latte (Claro)</option>
+                                    <option value="ayu-dark">Ayu Dark</option>
+                                    <option value="dracula">Dracula</option>
+                                    <option value="everforest-dark">Everforest Dark</option>
+                                    <option value="gruvbox-dark">Gruvbox Dark</option>
+                                    <option value="kanagawa-wave">Kanagawa Wave</option>
+                                    <option value="monokai-pro">Monokai Pro</option>
+                                    <option value="nightfox">Nightfox</option>
+                                    <option value="nord">Nord</option>
+                                </select>
+                            </div>
+                            <button type="button" id="applyThemeToSelectedBtn" class="btn btn-primary">Aplicar na Empresa Atual</button>
+                            <button type="button" id="applyThemeToAllBtn" class="btn btn-secondary">Aplicar em Todas</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="admin-header">
+                            <div>
+                                <h2 class="section-title">Perfil da Empresa</h2>
+                                <p class="muted">Selecione uma empresa para editar logo, cores e campos de forma independente (como perfis separados).</p>
+                            </div>
+                        </div>
+                        <div class="theme-panel-row">
+                            <div class="form-group" style="flex: 1; min-width: 220px;">
+                                <label for="adminCompanySelect">Editando perfil de:</label>
+                                <select id="adminCompanySelect" class="form-control" aria-label="Selecionar perfil da empresa para editar"></select>
+                            </div>
+                            <button type="button" id="addCompanyBtn" class="btn btn-mauve">+ Nova Empresa</button>
+                            <button type="button" id="removeCompanyBtn" class="btn btn-danger">Remover Empresa</button>
+                        </div>
+                        <div id="companyAdminList" class="admin-list" style="margin-top: 16px;"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="admin-header">
+                            <div>
+                                <h2 class="section-title">Campos da Assinatura (<span id="adminFieldsCompanyName"></span>)</h2>
+                                <p class="muted">Os campos abaixo pertencem somente ao perfil selecionado acima. Ative, edite ou adicione campos extras.</p>
+                            </div>
+                            <button type="button" id="addFieldBtn" class="btn btn-mauve">+ Novo Campo neste Perfil</button>
+                        </div>
+                        <div id="fieldAdminList" class="admin-list"></div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="section-title">Manutenção e Dados Locais</h2>
+                        <p class="muted" style="margin-bottom: 14px;">
+                            Restaure as configurações padrão de fábrica ou apague todos os dados salvos no navegador (Direito ao Esquecimento / Eliminação — LGPD).
+                        </p>
+                        <div class="actions-bar" style="justify-content: flex-start;">
+                            <button type="button" id="resetDefaultsBtn" class="btn btn-danger">Restaurar Padrões e Limpar Storage</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="admin-header">
+                            <div>
+                                <h2 class="section-title">Segurança do Painel (Senha)</h2>
+                                <p class="muted">Altere a senha usada para bloquear o Painel de Controle. Ela é salva localmente com hash SHA-256.</p>
+                            </div>
+                        </div>
+                        <form id="changePasswordForm" class="theme-panel-row">
+                            <div class="form-group" style="flex: 1; min-width: 220px;">
+                                <label for="newAdminPassword">Nova Senha</label>
+                                <input type="password" id="newAdminPassword" class="form-control" placeholder="Mínimo 4 caracteres" minlength="4" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Salvar Nova Senha</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>
+                Código original (V.2.0) por <strong>Vtreyz</strong> • Atualizado e modernizado por
+                <a href="https://github.com/Evaldo91" target="_blank" rel="noopener noreferrer"><strong>Evaldo91</strong></a>
+            </p>
+            <p class="muted small">Compatível com GitHub Pages • Licença MIT</p>
+        </footer>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>

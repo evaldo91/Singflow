@@ -1,0 +1,4 @@
+Envie a logo da sua empresa diretamente pela aba Painel de Controle
+(o sistema salva em Base64 no navegador, evitando bloqueio de CORS/file://).
+
+Ou, se preferir usar servidor local/GitHub Pages, coloque suas imagens PNG nesta pasta (assets/img/).
