@@ -29,7 +29,7 @@ Gerador de assinaturas de e-mail com identidade visual própria, pré-visualiza�
 
 ### 1. Hospedado (GitHub Pages)
 
-A versão pública está em **https://butzke.tech/Singflow/** (alias de `https://evaldo91.github.io/Singflow/`). Nesse modo não há backend: as configurações gerais ficam no `localStorage` do navegador de cada pessoa. A cada push na branch `main` com CI verde, o workflow publica o site no GitHub Pages.
+A versão pública está em **https://butzke.tech/Singflow/** (alias de `https://evaldo91.github.io/Singflow/`). Nesse modo não há backend: as configurações gerais ficam no `localStorage` do navegador de cada pessoa. O GitHub Pages publica automaticamente a cada push na branch `main`; o workflow CI/CD valida HTML, testes e a imagem Docker em pushes e pull requests.
 
 ### 2. Docker (recomendado para uso em equipe)
 
@@ -108,7 +108,7 @@ O pipeline `.github/workflows/ci-cd.yml` roda em push e pull request para `main`
 1. **Validar HTML** — `htmlhint index.html` (o `.htmlhintrc` permite o atributo SVG `viewBox` em camelCase).
 2. **Testes do backend** — `npm test` com Node 20.
 3. **Construir imagem Docker e testar localmente** — valida o Compose, faz o build e sobe o container verificando `/`, `/health`, `/api/config` e `/assets/js/app.js`.
-4. **Publicar no GitHub Pages** — somente em push na `main`, após as etapas anteriores passarem.
+A publicação no GitHub Pages é feita pelo fluxo nativo do GitHub a cada push na `main`, sem job de deploy duplicado no workflow (evita duas implantações concorrentes para o mesmo commit).
 
 ## Estrutura do projeto
 
@@ -137,7 +137,7 @@ O pipeline `.github/workflows/ci-cd.yml` roda em push e pull request para `main`
 
 - **Parar o serviço local** (não apaga dados): `docker compose down`.
 - **Remover também a imagem local** (o `config.json` é preservado): `docker compose down --rmi local`.
-- **Desfazer um commit publicado**: `git revert <hash-do-commit>` e `git push`. O CI roda novamente e republica no GitHub Pages o estado anterior.
+- **Desfazer um commit publicado**: `git revert <hash-do-commit>` e `git push`. O CI valida a reversão e o GitHub Pages republica automaticamente o estado anterior.
 - **Voltar a imagem Docker anterior**: `IMAGE_TAG=v1 docker compose up -d --build` ou faça checkout do commit desejado e rode `docker compose up -d --build`.
 
 ## Licença
