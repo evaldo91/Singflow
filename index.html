@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gerador de assinaturas de e-mail corporativas com processamento 100% local (LGPD).">
-    <title>Gerador de Assinaturas — Grupo Batista</title>
+    <meta name="description" content="SignFlow: gerador de assinaturas de e-mail com processamento 100% local (LGPD).">
+    <title>SignFlow — Assinaturas de e-mail</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -13,17 +16,31 @@
         <!-- Cabeçalho e Navegação -->
         <header class="app-header">
             <div class="brand">
-                <a href="https://github.com/evaldo91/Singflow" target="_blank" rel="noopener noreferrer" class="header-repo-link">🔗 Ver repositório no GitHub</a>
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="42" height="42" rx="12" fill="currentColor" opacity="0.12"/>
+                        <path d="M10 27.5C13.5 18 17 16.5 19 21.5C21 26.5 23 27.5 26 22.5C29 17.5 31.5 16.5 33 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                        <path d="M9 32H33" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity="0.55"/>
+                    </svg>
+                </span>
                 <div>
-                    <h1>Gerador de Assinaturas</h1>
-                    <p>Processamento 100% local — nenhum dado sai do seu navegador.</p>
+                    <h1>SignFlow</h1>
+                    <p>Assinaturas de e-mail com a sua cara. Seus dados ficam no seu navegador.</p>
                 </div>
             </div>
 
-            <nav class="tabs" aria-label="Navegação principal">
-                <button type="button" class="tab-btn active" data-tab="generator">Gerador</button>
-                <button type="button" class="tab-btn" data-tab="admin">Painel de Controle</button>
-            </nav>
+            <div class="header-controls">
+                <a href="https://github.com/evaldo91/Singflow" target="_blank" rel="noopener noreferrer" class="header-repo-link">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+                    </svg>
+                    Repositório
+                </a>
+                <nav class="tabs" aria-label="Navegação principal">
+                    <button type="button" class="tab-btn active" data-tab="generator">Gerador</button>
+                    <button type="button" class="tab-btn" data-tab="admin">Painel</button>
+                </nav>
+            </div>
         </header>
 
         <main>
@@ -32,7 +49,10 @@
                 <div class="card preview-card">
                     <div class="preview-header">
                         <span class="badge">Pré-visualização em tempo real</span>
-                        <span class="lgpd-pill">🔒 LGPD: Dados locais</span>
+                        <span class="lgpd-pill">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                            Dados locais (LGPD)
+                        </span>
                     </div>
                     <div class="canvas-container">
                         <p id="placeholderText" class="placeholder">
@@ -66,7 +86,9 @@
             <section id="tab-admin" class="tab-panel">
                 <!-- Tela de Bloqueio do Painel -->
                 <div id="adminLockScreen" class="card lock-screen">
-                    <div class="lock-icon" aria-hidden="true">🔒</div>
+                    <div class="lock-icon" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                    </div>
                     <h2 class="section-title" style="margin-bottom: 6px;">Painel de Controle Bloqueado</h2>
                     <p class="muted" style="max-width: 420px; margin-bottom: 18px;">
                         Digite a senha de gerenciamento para acessar os temas, empresas, logos e campos da assinatura.
@@ -82,7 +104,10 @@
                 <div id="adminContent" class="admin-content-wrap" hidden>
                     <div class="card admin-toolbar-card">
                         <div class="admin-toolbar-row">
-                            <span class="badge">🔓 Painel desbloqueado</span>
+                            <span class="badge">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 7.8-1.3"/></svg>
+                                Painel desbloqueado
+                            </span>
                             <button type="button" id="lockAdminBtn" class="btn btn-secondary btn-sm">Bloquear Painel</button>
                         </div>
                     </div>
@@ -98,6 +123,7 @@
                             <div class="form-group" style="flex: 1; min-width: 220px;">
                                 <label for="themeSelector">Tema do Painel / Esquema de Cores</label>
                                 <select id="themeSelector" class="form-control" aria-label="Selecionar tema de cores">
+                                    <option value="signflow-paper">SignFlow (Papel)</option>
                                     <option value="catppuccin-mocha">Catppuccin Mocha</option>
                                     <option value="catppuccin-latte">Catppuccin Latte (Claro)</option>
                                     <option value="ayu-dark">Ayu Dark</option>

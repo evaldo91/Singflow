@@ -1165,6 +1165,7 @@ drawSignature();
 
 // Paletas dos temas para aplicação opcional na assinatura
 const THEME_PALETTES = {
+    'signflow-paper':   { primaryColor: '#276749', secondaryColor: '#201d18', tertiaryColor: '#6d675c', backgroundColor: '#fbf9f4' },
     'catppuccin-mocha': { primaryColor: '#89b4fa', secondaryColor: '#f9e2af', tertiaryColor: '#cdd6f4', backgroundColor: '#1e1e2e' },
     'catppuccin-latte': { primaryColor: '#1e66f5', secondaryColor: '#df8e1d', tertiaryColor: '#4c4f69', backgroundColor: '#eff1f5' },
     'ayu-dark':         { primaryColor: '#e6b450', secondaryColor: '#ffb454', tertiaryColor: '#bfbdb6', backgroundColor: '#0d1017' },
@@ -1198,9 +1199,11 @@ function applyPaletteToCompany(company, palette) {
 }
 
 if (themeSelector) {
-    let savedTheme = 'catppuccin-mocha';
+    let savedTheme = 'signflow-paper';
     try {
-        savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'catppuccin-mocha';
+        savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'signflow-paper';
+        // Migração: o padrão antigo virava o novo tema papel, sem escolha do usuário
+        if (savedTheme === 'catppuccin-mocha') savedTheme = 'signflow-paper';
     } catch (_) {}
     applyTheme(savedTheme);
 
@@ -1213,7 +1216,7 @@ if (themeSelector) {
 const applySelectedBtn = document.getElementById('applyThemeToSelectedBtn');
 if (applySelectedBtn) {
     applySelectedBtn.onclick = () => {
-        const themeKey = themeSelector?.value || 'catppuccin-mocha';
+        const themeKey = themeSelector?.value || 'signflow-paper';
         const palette = THEME_PALETTES[themeKey];
         const company = getAdminEditingCompany();
         if (!palette || !company) return;
@@ -1228,7 +1231,7 @@ if (applySelectedBtn) {
 const applyAllBtn = document.getElementById('applyThemeToAllBtn');
 if (applyAllBtn) {
     applyAllBtn.onclick = () => {
-        const themeKey = themeSelector?.value || 'catppuccin-mocha';
+        const themeKey = themeSelector?.value || 'signflow-paper';
         const palette = THEME_PALETTES[themeKey];
         if (!palette) return;
         config.companies.forEach((c) => applyPaletteToCompany(c, palette));
