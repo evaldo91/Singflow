@@ -25,13 +25,19 @@ async function loadConfig() {
         {
           id: 'grupo-batista',
           name: 'Grupo Batista',
-          colors: {
-            title: '#2563eb',
-            role: '#64748b',
-            data: '#1e293b',
-            background: '#ffffff'
-          },
-          fields: ['name', 'role', 'sector', 'phone', 'whatsapp', 'telegram', 'email']
+          primaryColor: '#2563eb',
+          secondaryColor: '#64748b',
+          tertiaryColor: '#1e293b',
+          backgroundColor: '#ffffff',
+          fields: [
+            { id: 'nome', label: 'Nome de exibição', placeholder: 'Ex: Seu Nome', maxLength: 50, enabled: true, type: 'text', isTitle: true },
+            { id: 'funcao', label: 'Função', placeholder: 'Ex: Seu Cargo', maxLength: 40, enabled: true, type: 'text', isSubtitle: true },
+            { id: 'setor', label: 'Setor', placeholder: 'Ex: Seu Setor', maxLength: 40, enabled: true, type: 'text', isSubtitle: true },
+            { id: 'telefone', label: 'Telefone', placeholder: '(00) 00000-0000', maxLength: 15, enabled: true, type: 'tel', prefix: '' },
+            { id: 'whatsapp', label: 'WhatsApp', placeholder: '(00) 00000-0000', maxLength: 40, enabled: true, type: 'tel', supportsMode: true, defaultMode: 'numero', prefix: '' },
+            { id: 'telegram', label: 'Telegram', placeholder: '@seuusuario', maxLength: 40, enabled: true, type: 'text', supportsMode: true, defaultMode: 'usuario', prefix: '' },
+            { id: 'email', label: 'E-mail', placeholder: 'nome@empresa.com.br', maxLength: 60, enabled: true, type: 'email', prefix: '' }
+          ]
         }
       ],
       adminPassword: process.env.ADMIN_PASSWORD || 'admin'

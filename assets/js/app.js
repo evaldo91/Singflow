@@ -128,6 +128,36 @@ function getCompanyFields(company) {
     return company.fields;
 }
 
+// Garante que uma empresa tenha id, campos e cores válidos,
+// mesmo quando vem do servidor, do localStorage ou de um import.
+function normalizeCompany(c, index = 0) {
+    const fields = Array.isArray(c.fields) && c.fields.length
+        ? c.fields
+        : structuredClone(DEFAULT_CONFIG.fields);
+    return {
+        ...c,
+        id: c.id || `empresa_${index + 1}_${Date.now()}`,
+        tertiaryColor: c.tertiaryColor || '#334155',
+        backgroundColor: c.backgroundColor || '#ffffff',
+        backgroundMode: c.backgroundMode || 'color',
+        backgroundImage: c.backgroundImage || '',
+        vLineEnabled: c.vLineEnabled !== undefined ? c.vLineEnabled : true,
+        vLineColor1: c.vLineColor1 || c.secondaryColor || '#1f2644',
+        vLineColor2: c.vLineColor2 || c.primaryColor || '#a32b2f',
+        hLineEnabled: c.hLineEnabled !== undefined ? c.hLineEnabled : true,
+        hLineColor1: c.hLineColor1 || c.secondaryColor || '#1f2644',
+        hLineColor2: c.hLineColor2 || c.primaryColor || '#a32b2f',
+        fields: fields.map((f) => (typeof f === 'string' ? { id: f, label: f, placeholder: '' } : f))
+    };
+}
+
+function normalizeConfig(parsed) {
+    if (parsed && Array.isArray(parsed.companies)) {
+        parsed.companies = parsed.companies.map((c, i) => normalizeCompany(c, i));
+    }
+    return parsed;
+}
+
 const fieldValues = {};
 const MULTI_FIELD_IDS = new Set(['telefone', 'whatsapp', 'telegram', 'email']);
 const extraFieldValues = {}; // { telefone: ['...'], email: ['...'], ... }
@@ -143,23 +173,7 @@ function loadConfig() {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
             const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed.companies)) {
-                parsed.companies = parsed.companies.map((c) => ({
-                    tertiaryColor: '#334155',
-                    backgroundColor: '#ffffff',
-                    backgroundMode: c.backgroundMode || 'color',
-                    backgroundImage: c.backgroundImage || '',
-                    vLineEnabled: c.vLineEnabled !== undefined ? c.vLineEnabled : true,
-                    vLineColor1: c.vLineColor1 || c.secondaryColor || '#1f2644',
-                    vLineColor2: c.vLineColor2 || c.primaryColor || '#a32b2f',
-                    hLineEnabled: c.hLineEnabled !== undefined ? c.hLineEnabled : true,
-                    hLineColor1: c.hLineColor1 || c.secondaryColor || '#1f2644',
-                    hLineColor2: c.hLineColor2 || c.primaryColor || '#a32b2f',
-                    fields: Array.isArray(c.fields) ? c.fields : structuredClone(parsed.fields || DEFAULT_CONFIG.fields),
-                    ...c
-                }));
-            }
-            return parsed;
+            return normalizeConfig(parsed);
         }
     } catch (_) {
         // Fallback seguro caso localStorage esteja indisponível
@@ -185,8 +199,9 @@ async function loadServerConfig() {
         
         // Se o servidor tem configurações, usa elas; senão, mantém local
         if (serverConfig.companies && serverConfig.companies.length > 0) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(serverConfig));
-            return serverConfig;
+            const normalized = normalizeConfig(serverConfig);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+            return normalized;
         }
     } catch (error) {
         console.warn('Servidor indisponível, usando configuração local:', error);
@@ -214,23 +229,7 @@ async function saveServerConfig(config) {
 function parseImportConfig(raw) {
     try {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.companies)) {
-            parsed.companies = parsed.companies.map((c) => ({
-                tertiaryColor: '#334155',
-                backgroundColor: '#ffffff',
-                backgroundMode: c.backgroundMode || 'color',
-                backgroundImage: c.backgroundImage || '',
-                vLineEnabled: c.vLineEnabled !== undefined ? c.vLineEnabled : true,
-                vLineColor1: c.vLineColor1 || c.secondaryColor || '#1f2644',
-                vLineColor2: c.vLineColor2 || c.primaryColor || '#a32b2f',
-                hLineEnabled: c.hLineEnabled !== undefined ? c.hLineEnabled : true,
-                hLineColor1: c.hLineColor1 || c.secondaryColor || '#1f2644',
-                hLineColor2: c.hLineColor2 || c.primaryColor || '#a32b2f',
-                fields: Array.isArray(c.fields) ? c.fields : [],
-                ...c
-            }));
-        }
-        return parsed;
+        return normalizeConfig(parsed);
     } catch (_) {
         return null;
     }
@@ -519,7 +518,7 @@ async function drawSignature() {
     const downloadBtn = document.getElementById('downloadBtn');
     const copyBtn = document.getElementById('copyBtn');
 
-    const company = config.companies.find((c) => c.id === selectedCompanyId);
+    const company = getActiveCompany();
     if (!company) return;
 
     placeholder.style.display = 'none';
