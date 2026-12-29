@@ -1,5 +1,54 @@
 /* SignFlow — identidade visual: papel quente, verde-pinheiro e tipografia editorial */
 
+/* Fontes embarcadas (sem dependência do Google Fonts em tempo de execução) */
+@font-face {
+    font-family: "Fraunces";
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/fraunces-500-italic.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Fraunces";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/fraunces-600.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Fraunces";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/fraunces-600.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Manrope";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/manrope-400.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Manrope";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/manrope-400.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Manrope";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/manrope-400.woff2") format("woff2");
+}
+
 /* Garante que o atributo hidden sempre oculte o elemento (corrige conflito com display: flex) */
 [hidden] {
     display: none !important;
