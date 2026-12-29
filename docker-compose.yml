@@ -1,0 +1,15 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: signflow:${IMAGE_TAG:-latest}
+    ports:
+      # Apenas este computador por padrao. Para LAN, use BIND_ADDR=0.0.0.0 no .env
+      - "${BIND_ADDR:-127.0.0.1}:${PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true

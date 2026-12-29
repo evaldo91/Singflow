@@ -1,0 +1,76 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    name: Validar HTML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar validador HTML
+        run: npm install -g htmlhint@0.11.0
+
+      - name: Rodar htmlhint
+        run: htmlhint index.html
+
+  build-and-preview:
+    name: Construir imagem Docker e testar localmente
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar docker-compose.yml
+        run: docker compose config -q
+
+      - name: Construir imagem
+        run: docker build -t signflow:ci .
+
+      - name: Testar container em execucao
+        run: |
+          docker run -d --name ci-check -p 127.0.0.1:8080:8080 signflow:ci
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8080/ > /dev/null; then break; fi
+            sleep 2
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/index.html)" = "200"
+
+      - name: Limpar container de teste
+        if: always()
+        run: docker rm -f ci-check || true
+
+  deploy:
+    name: Publicar no GitHub Pages
+    runs-on: ubuntu-latest
+    needs: [lint, build-and-preview]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
