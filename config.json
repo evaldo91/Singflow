@@ -1,0 +1,16 @@
+{
+  "companies": [
+    {
+      "id": "grupo-batista",
+      "name": "Grupo Batista",
+      "colors": {
+        "title": "#2563eb",
+        "role": "#64748b",
+        "data": "#1e293b",
+        "background": "#ffffff"
+      },
+      "fields": ["name", "role", "sector", "phone", "whatsapp", "telegram", "email"]
+    }
+  ],
+  "adminPassword": "admin"
+}

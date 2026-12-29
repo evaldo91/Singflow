@@ -7,6 +7,7 @@
  */
 
 const STORAGE_KEY = 'signature_generator_config_clean_v1';
+const SERVER_CONFIG_KEY = 'signature_generator_server_config';
 
 const CONTACT_ICONS = {
     telefone: 'M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z',
@@ -87,7 +88,14 @@ const DEFAULT_CONFIG = {
     ]
 };
 
-let config = loadConfig();
+// Carrega configuração do servidor (assíncrono) ou fallback para localStorage
+let config;
+async function initConfig() {
+    config = await loadServerConfig();
+    return config;
+}
+// Inicialização assíncrona
+const configReady = initConfig();
 let selectedCompanyId = config.companies[0]?.id || null;
 
 let adminEditingCompanyId = selectedCompanyId;
@@ -154,8 +162,43 @@ function loadConfig() {
 function saveConfig() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        // Sincroniza com servidor (assíncrono, não bloqueia)
+        saveServerConfig(config).catch(err => console.warn('Erro ao sincronizar com servidor:', err));
     } catch (_) {
         showToast('Aviso: não foi possível salvar no navegador.');
+    }
+}
+
+async function loadServerConfig() {
+    try {
+        const response = await fetch('/api/config');
+        if (!response.ok) throw new Error('Erro ao carregar configs do servidor');
+        const serverConfig = await response.json();
+        
+        // Se o servidor tem configurações, usa elas; senão, mantém local
+        if (serverConfig.companies && serverConfig.companies.length > 0) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(serverConfig));
+            return serverConfig;
+        }
+    } catch (error) {
+        console.warn('Servidor indisponível, usando configuração local:', error);
+    }
+    
+    // Fallback: carrega do localStorage
+    return loadConfig();
+}
+
+async function saveServerConfig(config) {
+    try {
+        const response = await fetch('/api/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(config)
+        });
+        if (!response.ok) throw new Error('Erro ao salvar no servidor');
+    } catch (error) {
+        console.warn('Erro ao salvar no servidor:', error);
+        // Não lança erro, só loga
     }
 }
 

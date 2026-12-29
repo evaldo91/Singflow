@@ -5,11 +5,12 @@ services:
       dockerfile: Dockerfile
     image: signflow:${IMAGE_TAG:-latest}
     ports:
-      # Apenas este computador por padrao. Para LAN, use BIND_ADDR=0.0.0.0 no .env
-      - "${BIND_ADDR:-127.0.0.1}:${PORT:-8080}:8080"
-    env_file:
-      - path: .env
-        required: false
+      - "${BIND_ADDR:-127.0.0.1}:${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    volumes:
+      - ./config.json:/app/config.json
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
