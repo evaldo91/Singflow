@@ -89,10 +89,18 @@ const DEFAULT_CONFIG = {
 };
 
 // Carrega configuração do servidor (assíncrono) ou fallback para localStorage
-let config;
+// Valor inicial síncrono para que os listeners e renderizações iniciais funcionem
+let config = structuredClone(DEFAULT_CONFIG);
 async function initConfig() {
     config = await loadServerConfig();
-    return config;
+    selectedCompanyId = config.companies[0]?.id || null;
+    adminEditingCompanyId = selectedCompanyId;
+    // Re-renderiza com a configuração real (servidor ou localStorage)
+    renderCompanySelector();
+    renderDynamicFields();
+    renderAdminCompanies();
+    renderAdminFields();
+    drawSignature();
 }
 // Inicialização assíncrona
 const configReady = initConfig();
