@@ -87,6 +87,15 @@ Acesse **http://localhost:3000**. Para rodar em outra porta: `PORT=8080 npm star
 3. **Modo servidor (Docker ou Node.js)**: o frontend chama `GET /api/config` ao carregar e `POST /api/config` ao salvar no painel. O backend Express grava o JSON em `config.json` e também mantém uma cópia no `localStorage` como fallback. Outros endpoints: `GET /` (aplicação) e `GET /health` (monitoramento).
 4. **Modo estático (GitHub Pages)**: sem backend, `/api/config` não existe; o frontend usa apenas o `localStorage` do navegador.
 
+## Contador de versão
+
+A versão exibida no rodapé do app começa em **1.00** no primeiro commit e sobe **+1** no último número a cada commit (`1.01`, `1.02`, ...). A regra é `1.(N-1)`, onde `N` é o número de commits do histórico.
+
+- O hook `.githooks/pre-commit` roda `scripts/sync-version.sh` antes de cada commit, recalcula a versão a partir de `git rev-list --count HEAD`, atualiza o `<strong id="appVersion">` no `index.html` e prepara a alteração.
+- O hook é ativado automaticamente pelo `npm install`/`npm ci` (script `prepare`), ou manualmente com `git config core.hooksPath .githooks`.
+- Para atualizar sem commitar: `npm run version:sync`.
+- O CI valida a versão com `npm run version:check` (o checkout usa `fetch-depth: 0` para ter o histórico completo). Commits de merge criados pelo GitHub, que não executam hooks locais, apenas geram aviso.
+
 ## Privacidade e LGPD
 
 - **Dados pessoais** (nome, cargo, setor, telefone, WhatsApp, Telegram, e-mail): processados exclusivamente no navegador e usados para gerar a imagem da assinatura. Não são persistidos nem transmitidos.
@@ -99,13 +108,14 @@ Acesse **http://localhost:3000**. Para rodar em outra porta: `PORT=8080 npm star
 ```bash
 npm ci
 npm test                       # node:test — 7 testes do backend
+npm run version:check          # versão do rodapé x número de commits
 node --check assets/js/app.js  # sintaxe do frontend
 npx htmlhint@0.11.0 index.html # validação do HTML (usa .htmlhintrc)
 ```
 
 O pipeline `.github/workflows/ci-cd.yml` roda em push e pull request para `main`:
 
-1. **Validar HTML** — `htmlhint index.html` (o `.htmlhintrc` permite o atributo SVG `viewBox` em camelCase).
+1. **Validar HTML** — confere o contador de versão (`npm run version:check`) e roda `htmlhint index.html` (o `.htmlhintrc` permite o atributo SVG `viewBox` em camelCase).
 2. **Testes do backend** — `npm test` com Node 20.
 3. **Construir imagem Docker e testar localmente** — valida o Compose, faz o build e sobe o container verificando `/`, `/health`, `/api/config` e `/assets/js/app.js`.
 A publicação no GitHub Pages é feita pelo fluxo nativo do GitHub a cada push na `main`, sem job de deploy duplicado no workflow (evita duas implantações concorrentes para o mesmo commit).
@@ -116,6 +126,7 @@ A publicação no GitHub Pages é feita pelo fluxo nativo do GitHub a cada push 
 .
 ├── .env.example              # modelo das variáveis de ambiente
 ├── .github/workflows/ci-cd.yml
+├── .githooks/pre-commit      # atualiza o contador de versão a cada commit
 ├── .htmlhintrc               # configuração do validador HTML
 ├── Dockerfile                # imagem node:20-alpine de produção
 ├── docker-compose.yml        # serviço web + volume do config.json
@@ -127,6 +138,9 @@ A publicação no GitHub Pages é feita pelo fluxo nativo do GitHub a cada push 
 │   ├── img/                  # logos enviadas pelo painel
 │   └── js/app.js             # lógica do gerador, canvas e painel
 ├── docs/images/              # capturas usadas neste README
+├── scripts/
+│   ├── sync-version.sh       # calcula 1.(N-1) e atualiza o rodapé
+│   └── check-version.sh      # valida a versão no CI
 ├── server.js                 # backend Express e API de configuração
 ├── test/server.test.js       # testes do backend
 ├── README.md

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Atualiza o contador de versão antes de cada commit.
+exec "$(git rev-parse --show-toplevel)/scripts/sync-version.sh"

@@ -5,7 +5,10 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "version:sync": "sh scripts/sync-version.sh",
+    "version:check": "sh scripts/check-version.sh",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "express": "^4.18.2"

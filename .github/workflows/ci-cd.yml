@@ -19,6 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validar contador de versão
+        env:
+          VERSION_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: npm run version:check
 
       - name: Instalar validador HTML
         run: npm install -g htmlhint@0.11.0
